@@ -56,7 +56,7 @@ An original, realistic Class C motorhome designed for VC2, built for FiveM. The 
 - **Sync**: the set-up state and door are synced to everyone through the state bag `vc2rv`. Every client builds the slide-outs, legs and furniture for caravans near them.
 
 ### Extra props for the moving parts
-Convert these the same way as the kiosk (static props, much easier than the vehicle). Put them in `fivem/vc2caravan/stream/` with a `vc2caravan_props.ytyp`, then uncomment the `data_file` line in `fxmanifest.lua`.
+Already converted and in `fivem/vc2caravan/stream/`:
 
 | Model file | Prop name |
 |---|---|
@@ -107,21 +107,11 @@ The vehicle is **already built and exported** with Blender + Sollumz: `fivem/vc2
   - `vc2caravan_props.ytyp.xml`.
 - **Blender file** `vc2caravan_sollumz.blend`, the Sollumz scene, in case you want to edit it in Blender.
 
-**Last step: XML -> game files (Windows, about 2 minutes)**
+**Game files are ready** in `fivem/vc2caravan/stream/` (converted with CodeWalker.Core, `tools/cwconv`):
+`vc2caravan.yft`, `vc2caravan_hi.yft`, `vc2caravan_slideout_side.ydr`, `vc2caravan_slideout_rear.ydr`, `vc2caravan_jack.ydr`, `vc2caravan_props.ytyp`.
 
-Sollumz can only write the binary game format on Windows, so this step happens in CodeWalker.
-
-1. Unzip `vc2caravan_cwxml.zip` and keep each `.xml` next to its texture folder.
-2. Open **CodeWalker** → **Tools → RPF Explorer**.
-3. Make a folder (or open any folder) and use **Import XML**.
-4. Pick these files:
-   - `vc2caravan.yft.xml`
-   - the 3 `.ydr.xml` files
-   - `vc2caravan_props.ytyp.xml`
-5. CodeWalker creates `vc2caravan.yft`, `vc2caravan_slideout_side.ydr`, `vc2caravan_slideout_rear.ydr`, `vc2caravan_jack.ydr` and `vc2caravan_props.ytyp`. Export / extract them.
-6. Put them in `fivem/vc2caravan/stream/`. Also copy `vc2caravan.yft` as `vc2caravan_hi.yft` (FiveM expects a hi version).
-7. Copy `fivem/vc2caravan` to your server's `resources` and add `ensure vc2caravan` to `server.cfg`.
-8. In the game, spawn it with the model name `vc2caravan`.
+1. Copy `fivem/vc2caravan` to your server's `resources` and add `ensure vc2caravan` to `server.cfg`.
+2. In the game, spawn it with the model name `vc2caravan`.
 
 **First test in the game**
 - Check the vehicle **origin**: wheels on the ground, body not floating or sunk. If it's off, tune `vecCentreOfMassOffset` / suspension in `handling.meta`.
