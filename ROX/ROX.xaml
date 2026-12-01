@@ -695,9 +695,15 @@
       </Border.Background>
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="24,20,20,30">
-          <Viewbox x:Name="LogoHost" Width="48" Height="48" FlowDirection="LeftToRight"/>
+          <Viewbox x:Name="LogoHost" Width="58" Height="58" FlowDirection="LeftToRight"/>
           <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
-            <TextBlock Text="ROX TWEAK" FontSize="19" FontWeight="Black" FontFamily="{StaticResource Display}" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+            <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" HorizontalAlignment="Left">
+              <TextBlock Text="ROX" FontSize="26" FontWeight="Black" FontStyle="Italic" FontFamily="{StaticResource Display}">
+                <TextBlock.Foreground><LinearGradientBrush StartPoint="0,0" EndPoint="0,1"><GradientStop Color="#FFFFFFFF" Offset="0"/><GradientStop Color="#FFD8C8FF" Offset="0.55"/><GradientStop Color="#FF9F7AEA" Offset="1"/></LinearGradientBrush></TextBlock.Foreground>
+                <TextBlock.Effect><DropShadowEffect Color="#FFA855F7" BlurRadius="16" ShadowDepth="0" Opacity="0.8"/></TextBlock.Effect>
+              </TextBlock>
+              <TextBlock Text="T W E A K" FontSize="11" FontWeight="Bold" Foreground="#FFC4B5FD" VerticalAlignment="Bottom" Margin="7,0,0,6"/>
+            </StackPanel>
             <TextBlock Text="{DynamicResource S_Tagline}" FontSize="11" Foreground="{StaticResource Muted}" Margin="0,-2,0,0"/>
           </StackPanel>
         </StackPanel>

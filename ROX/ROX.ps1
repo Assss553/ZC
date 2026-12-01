@@ -21,7 +21,7 @@ $script:EnginePath  = Join-Path $script:Here 'RoxEngine.ps1'
 $script:StringsPath = Join-Path $script:Here 'RoxStrings.ps1'
 $script:XamlPath    = Join-Path $script:Here 'ROX.xaml'
 $script:TestMode    = [bool]($RenderTest -or $SelfTest)
-$script:IconVersion = 4
+$script:IconVersion = 5
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms, System.Drawing
 
@@ -197,31 +197,25 @@ function Get-Initial([string]$Text) {
 # ----------------------------------------------------------------- the ROX logo (vector, drawn - no image files)
 $script:LogoXaml = @'
 <Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Width="256" Height="256" FlowDirection="LeftToRight">
-  <Border Margin="16" CornerRadius="66">
-    <Border.Background>
-      <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-        <GradientStop Color="#FF8B5CF6" Offset="0"/>
-        <GradientStop Color="#FF6366F1" Offset="0.48"/>
-        <GradientStop Color="#FFA78BFA" Offset="1"/>
-      </LinearGradientBrush>
-    </Border.Background>
-    <Border.Effect><DropShadowEffect Color="#FF6D28D9" BlurRadius="22" ShadowDepth="0" Opacity="0.6"/></Border.Effect>
-  </Border>
-  <Border Margin="16" CornerRadius="66">
-    <Border.Background>
-      <RadialGradientBrush Center="0.26,0.1" GradientOrigin="0.26,0.1" RadiusX="0.85" RadiusY="0.7">
-        <GradientStop Color="#66FFFFFF" Offset="0"/><GradientStop Color="#00FFFFFF" Offset="1"/>
-      </RadialGradientBrush>
-    </Border.Background>
-  </Border>
-  <Border Margin="16" CornerRadius="66" BorderBrush="#45FFFFFF" BorderThickness="3"/>
+  <Ellipse Width="236" Height="78" Stroke="#FF6D28D9" StrokeThickness="10" Opacity="0.55" RenderTransformOrigin="0.5,0.5" Margin="0,56,0,0">
+    <Ellipse.RenderTransform><RotateTransform Angle="-16"/></Ellipse.RenderTransform>
+    <Ellipse.Effect><BlurEffect Radius="10"/></Ellipse.Effect>
+  </Ellipse>
   <Canvas>
-    <Path Data="M58 40 H170 Q206 40 206 80 V96 Q206 128 172 136 L214 216 H164 L128 144 H104 L92 216 H44 L64 96 H40 Z M110 76 L104 108 H156 Q166 108 166 96 V88 Q166 76 154 76 Z" RenderTransformOrigin="0,0">
-      <Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0.82" ScaleY="0.82"/><TranslateTransform X="24" Y="22"/></TransformGroup></Path.RenderTransform>
-      <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF3EEFF" Offset="0"/><GradientStop Color="#FFC4B5FD" Offset="0.5"/><GradientStop Color="#FF8B5CF6" Offset="1"/></LinearGradientBrush></Path.Fill>
-      <Path.Effect><DropShadowEffect Color="#FF2E1065" BlurRadius="14" ShadowDepth="5" Direction="270" Opacity="0.5"/></Path.Effect>
+    <Path Data="M58 40 H170 Q206 40 206 80 V96 Q206 128 172 136 L214 216 H164 L128 144 H104 L92 216 H44 L64 96 H40 Z M110 76 L104 108 H156 Q166 108 166 96 V88 Q166 76 154 76 Z" Stroke="#FFF5F0FF" StrokeThickness="2">
+      <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#FFFFFFFF" Offset="0"/><GradientStop Color="#FFD9CCFF" Offset="0.35"/><GradientStop Color="#FF9F7AEA" Offset="0.62"/><GradientStop Color="#FF5B21B6" Offset="1"/>
+      </LinearGradientBrush></Path.Fill>
+      <Path.Effect><DropShadowEffect Color="#FFA855F7" BlurRadius="26" ShadowDepth="0" Opacity="0.85"/></Path.Effect>
     </Path>
   </Canvas>
+  <Ellipse Width="236" Height="78" StrokeThickness="5" RenderTransformOrigin="0.5,0.5" Margin="0,56,0,0">
+    <Ellipse.Stroke><LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
+      <GradientStop Color="#00C084FC" Offset="0"/><GradientStop Color="#FFE9D5FF" Offset="0.3"/><GradientStop Color="#FFA855F7" Offset="0.7"/><GradientStop Color="#00A855F7" Offset="1"/>
+    </LinearGradientBrush></Ellipse.Stroke>
+    <Ellipse.RenderTransform><RotateTransform Angle="-16"/></Ellipse.RenderTransform>
+    <Ellipse.Clip><RectangleGeometry Rect="0,39,236,40"/></Ellipse.Clip>
+  </Ellipse>
 </Grid>
 '@
 
@@ -247,11 +241,11 @@ function Get-LogoPngBytes([int]$Size, [string]$Background = '') {
     return , $ms.ToArray()
 }
 
-# Writes rox-v4.ico (256/64/48/32/24/16, PNG frames) + PNGs for the window and tray.
+# Writes rox-v5.ico (256/64/48/32/24/16, PNG frames) + PNGs for the window and tray.
 function New-RoxIcon {
-    $png = Join-Path $script:DataDir 'rox-v4-256.png'
-    $png32 = Join-Path $script:DataDir 'rox-v4-32.png'
-    $ico = Join-Path $script:DataDir 'rox-v4.ico'
+    $png = Join-Path $script:DataDir 'rox-v5-256.png'
+    $png32 = Join-Path $script:DataDir 'rox-v5-32.png'
+    $ico = Join-Path $script:DataDir 'rox-v5.ico'
     if ((Test-Path -LiteralPath $png) -and (Test-Path -LiteralPath $ico) -and (Test-Path -LiteralPath $png32)) { return }
     try {
         $sizes = @(256, 64, 48, 32, 24, 16)
@@ -335,7 +329,7 @@ $ui.BtnBell.Add_Click({ $ui.BellDot.Visibility = 'Collapsed'; if ($script:Logs.C
 if (Test-Path -LiteralPath $bgPath) { try { $ui.AppBackground.Source = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object System.Uri($bgPath))) } catch { } }
 
 New-RoxIcon
-$script:IconPng = Join-Path $script:DataDir 'rox-v4-256.png'
+$script:IconPng = Join-Path $script:DataDir 'rox-v5-256.png'
 try { $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object System.Uri($script:IconPng))) } catch { }
 foreach ($h in 'LogoHost', 'AboutLogoHost', 'ModalLogoHost') { try { $ui[$h].Child = New-LogoElement } catch { } }
 
@@ -1061,7 +1055,7 @@ function Install-RoxCopy {
         $lnk.Arguments   = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f (Join-Path $script:AppDir 'ROX.ps1')
         $lnk.Description = 'ROX - game booster'
         $lnk.WindowStyle = 7
-        $ico = Join-Path $script:DataDir 'rox-v4.ico'
+        $ico = Join-Path $script:DataDir 'rox-v5.ico'
         if (Test-Path -LiteralPath $ico) { $lnk.IconLocation = $ico }
         $lnk.Save()
         $bytes = [IO.File]::ReadAllBytes($lnkPath)
@@ -1141,7 +1135,7 @@ function New-TrayIcon {
     try {
         $ni = New-Object System.Windows.Forms.NotifyIcon
         try {
-            $bmp = New-Object System.Drawing.Bitmap((Join-Path $script:DataDir 'rox-v4-32.png'))
+            $bmp = New-Object System.Drawing.Bitmap((Join-Path $script:DataDir 'rox-v5-32.png'))
             $ni.Icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
         } catch { $ni.Icon = [System.Drawing.SystemIcons]::Application }
         $ni.Text = 'ROX'
