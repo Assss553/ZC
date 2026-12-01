@@ -15,7 +15,10 @@ version '1.0.0'
 this_is_a_map 'yes'
 
 -- shells need their archetypes (.ytyp) registered
-data_file 'DLC_ITYP_REQUEST' 'stream/**/*.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/rox_shells/rox_shells.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/rox_open/rox_open.ytyp'
+data_file 'DLC_ITYP_REQUEST' 'stream/rox_build/rox_build.ytyp'
+-- your own uploaded shells: add one line per .ytyp, e.g.  data_file 'DLC_ITYP_REQUEST' 'stream/myshells/myshells.ytyp'
 
 -- pictures shown in the iPad (nui://rox_houses/images/<name>.png)
 files {
