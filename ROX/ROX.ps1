@@ -398,7 +398,8 @@ function Add-Hist([string]$Key, [double]$Value) {
 
 # ----------------------------------------------------------------- toast + drawer + modals
 function Show-Toast([string]$Text, [string]$Kind = 'ok') {
-    $ui.ToastText.Text = $Text    if ($Kind -ne 'warn') {
+    $ui.ToastText.Text = $Text
+    if ($Kind -ne 'warn') {
         $script:Activity.Insert(0, (New-RoxItem @{ Title = $Text; Subtitle = (Get-Date).ToString('HH:mm') }))
         while ($script:Activity.Count -gt 5) { $script:Activity.RemoveAt($script:Activity.Count - 1) }
         $ui.ActivityEmpty.Visibility = 'Collapsed'
