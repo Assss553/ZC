@@ -21,7 +21,7 @@ $script:EnginePath  = Join-Path $script:Here 'RoxEngine.ps1'
 $script:StringsPath = Join-Path $script:Here 'RoxStrings.ps1'
 $script:XamlPath    = Join-Path $script:Here 'ROX.xaml'
 $script:TestMode    = [bool]($RenderTest -or $SelfTest)
-$script:IconVersion = 3
+$script:IconVersion = 4
 
 Add-Type -AssemblyName PresentationFramework, PresentationCore, WindowsBase, System.Xaml, System.Windows.Forms, System.Drawing
 
@@ -170,13 +170,13 @@ $script:ModuleDefs = @(
     @{ Key = 'win';     Icon = 0xE770; Accent = '#FF60A5FA'; Check = 'telemetry' },
     @{ Key = 'gaming';  Icon = 0xE7FC; Accent = '#FFA78BFA'; Check = 'gamemode' },
     @{ Key = 'gpu';     Icon = 0xE7F4; Accent = '#FFFF7A85'; Check = 'hags' },
-    @{ Key = 'power';   Icon = 0xE945; Accent = '#FFFFD166'; Check = 'plan' },
+    @{ Key = 'power';   Icon = 0xE945; Accent = '#FFF0ABFC'; Check = 'plan' },
     @{ Key = 'cleanup'; Icon = 0xE74D; Accent = '#FF34F5B4'; Check = 'temp' },
-    @{ Key = 'network'; Icon = 0xE701; Accent = '#FF22D3EE'; Check = 'network' },
+    @{ Key = 'network'; Icon = 0xE701; Accent = '#FFC4B5FD'; Check = 'network' },
     @{ Key = 'input';   Icon = 0xE765; Accent = '#FFF472B6'; Check = 'input' },
-    @{ Key = 'startup'; Icon = 0xE7E8; Accent = '#FFFB923C'; Check = 'startup' },
+    @{ Key = 'startup'; Icon = 0xE7E8; Accent = '#FFC084FC'; Check = 'startup' },
     @{ Key = 'ram';     Icon = 0xE9D9; Accent = '#FF4ADE80'; Check = 'svchost' },
-    @{ Key = 'fivem';   Icon = 0xE7FC; Accent = '#FFF97316'; Check = 'none' }
+    @{ Key = 'fivem';   Icon = 0xE7FC; Accent = '#FFA855F7'; Check = 'none' }
 )
 $script:CatColor = @{ app = '#FF2D3A8C'; launcher = '#FF5B2A9E'; chat = '#FF0F6A8A'; browser = '#FF7A4A12'; tool = '#FF7A1F4A' }
 $script:Palette  = @('#FF3B2A7A', '#FF1E4D7A', '#FF6B2A4D', '#FF22604A', '#FF6B4D2A', '#FF2A4D6B', '#FF4A2A6B', '#FF6B2A2A')
@@ -202,7 +202,7 @@ $script:LogoXaml = @'
       <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FF8B5CF6" Offset="0"/>
         <GradientStop Color="#FF6366F1" Offset="0.48"/>
-        <GradientStop Color="#FF06B6D4" Offset="1"/>
+        <GradientStop Color="#FFA78BFA" Offset="1"/>
       </LinearGradientBrush>
     </Border.Background>
     <Border.Effect><DropShadowEffect Color="#FF6D28D9" BlurRadius="22" ShadowDepth="0" Opacity="0.6"/></Border.Effect>
@@ -216,16 +216,10 @@ $script:LogoXaml = @'
   </Border>
   <Border Margin="16" CornerRadius="66" BorderBrush="#45FFFFFF" BorderThickness="3"/>
   <Canvas>
-    <Border Canvas.Left="56" Canvas.Top="84"  Width="36" Height="12" CornerRadius="6" Background="#F2FFFFFF"/>
-    <Border Canvas.Left="42" Canvas.Top="112" Width="50" Height="12" CornerRadius="6" Background="#C0FFFFFF"/>
-    <Border Canvas.Left="64" Canvas.Top="140" Width="28" Height="12" CornerRadius="6" Background="#8CFFFFFF"/>
-    <Path Data="M 100,62 L 158,62 A 38,38 0 0 1 158,138 L 204,194 L 166,194 L 132,142 L 132,194 L 100,194 Z M 132,92 L 158,92 A 8,8 0 0 1 158,108 L 132,108 Z">
-      <Path.Fill>
-        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
-          <GradientStop Color="#FFFFFFFF" Offset="0"/><GradientStop Color="#FFE0F2FE" Offset="1"/>
-        </LinearGradientBrush>
-      </Path.Fill>
-      <Path.Effect><DropShadowEffect Color="#FF1E1B4B" BlurRadius="14" ShadowDepth="5" Direction="270" Opacity="0.45"/></Path.Effect>
+    <Path Data="M58 40 H170 Q206 40 206 80 V96 Q206 128 172 136 L214 216 H164 L128 144 H104 L92 216 H44 L64 96 H40 Z M110 76 L104 108 H156 Q166 108 166 96 V88 Q166 76 154 76 Z" RenderTransformOrigin="0,0">
+      <Path.RenderTransform><TransformGroup><ScaleTransform ScaleX="0.82" ScaleY="0.82"/><TranslateTransform X="24" Y="22"/></TransformGroup></Path.RenderTransform>
+      <Path.Fill><LinearGradientBrush StartPoint="0,0" EndPoint="1,1"><GradientStop Color="#FFF3EEFF" Offset="0"/><GradientStop Color="#FFC4B5FD" Offset="0.5"/><GradientStop Color="#FF8B5CF6" Offset="1"/></LinearGradientBrush></Path.Fill>
+      <Path.Effect><DropShadowEffect Color="#FF2E1065" BlurRadius="14" ShadowDepth="5" Direction="270" Opacity="0.5"/></Path.Effect>
     </Path>
   </Canvas>
 </Grid>
@@ -253,11 +247,11 @@ function Get-LogoPngBytes([int]$Size, [string]$Background = '') {
     return , $ms.ToArray()
 }
 
-# Writes rox-v3.ico (256/64/48/32/24/16, PNG frames) + PNGs for the window and tray.
+# Writes rox-v4.ico (256/64/48/32/24/16, PNG frames) + PNGs for the window and tray.
 function New-RoxIcon {
-    $png = Join-Path $script:DataDir 'rox-v3-256.png'
-    $png32 = Join-Path $script:DataDir 'rox-v3-32.png'
-    $ico = Join-Path $script:DataDir 'rox-v3.ico'
+    $png = Join-Path $script:DataDir 'rox-v4-256.png'
+    $png32 = Join-Path $script:DataDir 'rox-v4-32.png'
+    $ico = Join-Path $script:DataDir 'rox-v4.ico'
     if ((Test-Path -LiteralPath $png) -and (Test-Path -LiteralPath $ico) -and (Test-Path -LiteralPath $png32)) { return }
     try {
         $sizes = @(256, 64, 48, 32, 24, 16)
@@ -332,7 +326,7 @@ $ui.CrashList.ItemsSource   = $script:Crashes
 $ui.DrawerLog.ItemsSource   = $script:Logs
 
 New-RoxIcon
-$script:IconPng = Join-Path $script:DataDir 'rox-v3-256.png'
+$script:IconPng = Join-Path $script:DataDir 'rox-v4-256.png'
 try { $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object System.Uri($script:IconPng))) } catch { }
 foreach ($h in 'LogoHost', 'AboutLogoHost', 'ModalLogoHost') { try { $ui[$h].Child = New-LogoElement } catch { } }
 
@@ -434,7 +428,7 @@ function Add-LogLine($Evt) {
     switch ([string]$Evt.Kind) {
         'step' { $color = '#FFB9A2FF' }
         'ok'   { $color = '#FF34F5B4' }
-        'warn' { $color = '#FFFFDD6E' }
+        'warn' { $color = '#FFF0ABFC' }
         'skip' { $color = '#FF5A5A76' }
     }
     $script:Logs.Add((New-RoxItem @{ Title = [string]$Evt.Text; Accent = $color; Key = [string]$Evt.Kind }))
@@ -911,10 +905,10 @@ function Invoke-CrashScan {
 function Get-CauseColor([string]$Cause) {
     switch -Regex ($Cause) {
         '^gpu|^tdr|^bsod'     { return '#FFFF7070' }
-        '^runtime|^missing'   { return '#FFFFDD6E' }
+        '^runtime|^missing'   { return '#FFF0ABFC' }
         '^overlay|^anticheat' { return '#FF60A5FA' }
         '^hang|memory'        { return '#FFB9A2FF' }
-        '^power|^whea|^disk'  { return '#FFFB923C' }
+        '^power|^whea|^disk'  { return '#FFC084FC' }
     }
     return '#FF8C8CA8'
 }
@@ -1057,7 +1051,7 @@ function Install-RoxCopy {
         $lnk.Arguments   = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "{0}"' -f (Join-Path $script:AppDir 'ROX.ps1')
         $lnk.Description = 'ROX - game booster'
         $lnk.WindowStyle = 7
-        $ico = Join-Path $script:DataDir 'rox-v3.ico'
+        $ico = Join-Path $script:DataDir 'rox-v4.ico'
         if (Test-Path -LiteralPath $ico) { $lnk.IconLocation = $ico }
         $lnk.Save()
         $bytes = [IO.File]::ReadAllBytes($lnkPath)
@@ -1099,7 +1093,7 @@ function New-TrayIcon {
     try {
         $ni = New-Object System.Windows.Forms.NotifyIcon
         try {
-            $bmp = New-Object System.Drawing.Bitmap((Join-Path $script:DataDir 'rox-v3-32.png'))
+            $bmp = New-Object System.Drawing.Bitmap((Join-Path $script:DataDir 'rox-v4-32.png'))
             $ni.Icon = [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
         } catch { $ni.Icon = [System.Drawing.SystemIcons]::Application }
         $ni.Text = 'ROX'
