@@ -318,6 +318,11 @@ $ui.GamesList.ItemsSource   = $script:Games
 $ui.AppsList.ItemsSource    = $script:Apps
 $ui.CrashList.ItemsSource   = $script:Crashes
 $ui.DrawerLog.ItemsSource   = $script:Logs
+$script:HomeGames = New-ItemList
+$script:Activity  = New-ItemList
+$ui.HomeGames.ItemsSource    = $script:HomeGames
+$ui.ActivityList.ItemsSource = $script:Activity
+$ui.BtnHomeGames.Add_Click({ $ui.NavGames.IsChecked = $true })
 $script:Device    = New-ItemList
 $script:HomeSpecs = New-ItemList
 $ui.DeviceList.ItemsSource = $script:Device
@@ -393,7 +398,12 @@ function Add-Hist([string]$Key, [double]$Value) {
 
 # ----------------------------------------------------------------- toast + drawer + modals
 function Show-Toast([string]$Text, [string]$Kind = 'ok') {
-    $ui.ToastText.Text = $Text
+    $ui.ToastText.Text = $Text    if ($Kind -ne 'warn') {
+        $script:Activity.Insert(0, (New-RoxItem @{ Title = $Text; Subtitle = (Get-Date).ToString('HH:mm') }))
+        while ($script:Activity.Count -gt 5) { $script:Activity.RemoveAt($script:Activity.Count - 1) }
+        $ui.ActivityEmpty.Visibility = 'Collapsed'
+    }
+
     $glyph = [string][char]0xE73E
     if ($Kind -eq 'warn') { $glyph = [string][char]0xE7BA }
     $ui.ToastIcon.Text = $glyph
@@ -612,6 +622,9 @@ function Update-HeroText {
     $k = 'H_Low'
     if ($script:ScoreTarget -ge 80) { $k = 'H_Good' } elseif ($script:ScoreTarget -ge 50) { $k = 'H_Mid' }
     $ui.HeroText.Text = T $k
+    $hk = 'Health_Low'
+    if ($script:ScoreTarget -ge 80) { $hk = 'Health_Good' } elseif ($script:ScoreTarget -ge 50) { $hk = 'Health_Mid' }
+    $ui.HealthText.Text = T $hk
 }
 
 # ----------------------------------------------------------------- modules / state
@@ -683,6 +696,9 @@ function ConvertTo-GameItem($G) {
 function Show-Games {
     $script:Games.Clear()
     foreach ($g in $script:GameData) { $script:Games.Add((ConvertTo-GameItem $g)) }
+    $script:HomeGames.Clear()
+    foreach ($it in @($script:Games | Select-Object -First 5)) { $script:HomeGames.Add($it) }
+    if ($script:HomeGames.Count -eq 0) { $ui.HomeGamesEmpty.Visibility = 'Visible' } else { $ui.HomeGamesEmpty.Visibility = 'Collapsed' }
     $ui.GamesCount.Text = [string]$script:GameData.Count
     if ($script:GameData.Count -eq 0) { $ui.GamesEmpty.Visibility = 'Visible' } else { $ui.GamesEmpty.Visibility = 'Collapsed' }
     Update-GameWatch
