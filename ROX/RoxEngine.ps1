@@ -1759,6 +1759,57 @@ function Get-SystemState {
     }
 }
 
+# Real hardware details (no demo data). Every field is best-effort: missing sensors stay empty.
+function Get-HardwareInfo {
+    $cpu = Get-CimInstance Win32_Processor -ErrorAction SilentlyContinue | Select-Object -First 1
+    $cs  = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
+    $os  = Get-CimInstance Win32_OperatingSystem -ErrorAction SilentlyContinue
+    $bb  = Get-CimInstance Win32_BaseBoard -ErrorAction SilentlyContinue
+    $bios = Get-CimInstance Win32_BIOS -ErrorAction SilentlyContinue
+    $gpus = @()
+    $vram = @{}
+    foreach ($k in @(Get-ChildItem 'HKLM:\SYSTEM\ControlSet001\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}' -ErrorAction SilentlyContinue)) {
+        $p = Get-ItemProperty -LiteralPath $k.PSPath -ErrorAction SilentlyContinue
+        if ($p.DriverDesc -and $p.'HardwareInformation.qwMemorySize') { $vram[[string]$p.DriverDesc] = [double]$p.'HardwareInformation.qwMemorySize' }
+    }
+    foreach ($g in @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue)) {
+        $mem = $vram[[string]$g.Name]
+        if (-not $mem -and $g.AdapterRAM) { $mem = [double][uint32]$g.AdapterRAM }
+        $date = ''
+        if ($g.DriverDate) { try { $date = ([datetime]$g.DriverDate).ToString('yyyy-MM-dd') } catch { } }
+        $gpus += [pscustomobject]@{ Name = [string]$g.Name; VramGB = [math]::Round($mem / 1GB, 1); Driver = [string]$g.DriverVersion; DriverDate = $date
+                                    Width = $g.CurrentHorizontalResolution; Height = $g.CurrentVerticalResolution; Hz = $g.CurrentRefreshRate }
+    }
+    $dimms = @(Get-CimInstance Win32_PhysicalMemory -ErrorAction SilentlyContinue)
+    $type = ''
+    switch ([int]($dimms | Select-Object -First 1).SMBIOSMemoryType) { 24 { $type = 'DDR3' } 26 { $type = 'DDR4' } 30 { $type = 'LPDDR4' } 34 { $type = 'DDR5' } 35 { $type = 'LPDDR5' } }
+    $ram = Get-RamInfo
+    $disks = @()
+    foreach ($d in @(Get-PhysicalDisk -ErrorAction SilentlyContinue)) {
+        $kind = [string]$d.MediaType
+        if ([string]$d.BusType -eq 'NVMe') { $kind = 'NVMe SSD' }
+        $disks += [pscustomobject]@{ Name = ([string]$d.FriendlyName).Trim(); Kind = $kind; SizeGB = [math]::Round($d.Size / 1GB); Health = [string]$d.HealthStatus }
+    }
+    $vols = @(Get-CimInstance Win32_LogicalDisk -Filter 'DriveType=3' -ErrorAction SilentlyContinue | ForEach-Object {
+        [pscustomobject]@{ Letter = $_.DeviceID; FreeGB = [math]::Round($_.FreeSpace / 1GB); SizeGB = [math]::Round($_.Size / 1GB) } })
+    $act = $null
+    try {
+        $lic = Get-CimInstance SoftwareLicensingProduct -Filter "PartialProductKey IS NOT NULL AND Name LIKE 'Windows%'" -ErrorAction Stop | Select-Object -First 1
+        if ($lic) { $act = ([int]$lic.LicenseStatus -eq 1) }
+    } catch { }
+    $disp = Get-RegValue 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion' 'DisplayVersion'
+    return [pscustomobject]@{
+        Cpu = [pscustomobject]@{ Name = ([string]$cpu.Name).Trim(); Maker = [string]$cpu.Manufacturer; Cores = $cpu.NumberOfCores; Threads = $cpu.NumberOfLogicalProcessors; MaxMHz = $cpu.MaxClockSpeed }
+        Gpus = $gpus
+        Ram = [pscustomobject]@{ TotalGB = [math]::Round($ram.TotalMB / 1024, 1); UsedGB = [math]::Round($ram.UsedMB / 1024, 1); Modules = $dimms.Count; Type = $type
+                                 Speed = [int]($dimms | Select-Object -First 1).ConfiguredClockSpeed; MaxSpeed = [int]($dimms | Select-Object -First 1).Speed }
+        Board = [pscustomobject]@{ Maker = ([string]$bb.Manufacturer).Trim(); Model = ([string]$bb.Product).Trim(); Bios = ([string]$bios.SMBIOSBIOSVersion).Trim(); System = ([string]$cs.Model).Trim() }
+        Disks = $disks
+        Volumes = $vols
+        Windows = [pscustomobject]@{ Name = [string]$os.Caption; Version = [string]$disp; Build = [string]$os.BuildNumber; Activated = $act }
+    }
+}
+
 function Get-GpuVendorGuess {
     $gpus = @(Get-CimInstance Win32_VideoController -ErrorAction SilentlyContinue)
     if (@($gpus | Where-Object { $_.PNPDeviceID -match 'VEN_10DE' }).Count) { return 'nvidia' }

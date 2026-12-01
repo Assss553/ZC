@@ -611,6 +611,22 @@
       </Border>
     </DataTemplate>
 
+    <DataTemplate x:Key="SpecCard">
+      <Border Style="{StaticResource HoverCard}" Margin="9" Padding="22,18" Width="330" MinHeight="150">
+        <StackPanel>
+          <StackPanel Orientation="Horizontal">
+            <Border Width="46" Height="46" CornerRadius="15" Background="{Binding Tint}" BorderBrush="{Binding Accent}" BorderThickness="1">
+              <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="20" Foreground="{Binding Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="{Binding Title}" Style="{StaticResource H2}" FontSize="16" Margin="14,0,0,0" VerticalAlignment="Center"/>
+          </StackPanel>
+          <TextBlock Text="{Binding Subtitle}" FontSize="14" FontWeight="SemiBold" Margin="0,14,0,0" TextWrapping="Wrap" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+          <TextBlock Text="{Binding Detail}" Style="{StaticResource Sub}" FontSize="12" Margin="0,6,0,0"/>
+          <TextBlock Text="{Binding Badge}" FontSize="12" Foreground="#FFF0ABFC" Margin="0,8,0,0" TextWrapping="Wrap" Visibility="{Binding HasBadge, Converter={StaticResource B2V}}"/>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+
     <DataTemplate x:Key="CrashCard">
       <Border CornerRadius="22" Margin="0,6" Background="{StaticResource Card}" BorderBrush="{StaticResource Stroke}" BorderThickness="1">
         <Grid>
@@ -653,6 +669,7 @@
       <ColumnDefinition Width="*"/>
     </Grid.ColumnDefinitions>
 
+    <Image Grid.ColumnSpan="2" x:Name="AppBackground" Stretch="UniformToFill" Opacity="0.55" IsHitTestVisible="False" FlowDirection="LeftToRight"/>
     <!-- ambient glows -->
     <Border Grid.ColumnSpan="2" IsHitTestVisible="False">
       <Border.Background>
@@ -689,6 +706,7 @@
         <RadioButton x:Name="NavGames"    DockPanel.Dock="Top" Style="{StaticResource SideNav}" Tag="&#xE7FC;" Content="{DynamicResource S_NavGames}"/>
         <RadioButton x:Name="NavApps"     DockPanel.Dock="Top" Style="{StaticResource SideNav}" Tag="&#xE9D9;" Content="{DynamicResource S_NavApps}"/>
         <RadioButton x:Name="NavCrash"    DockPanel.Dock="Top" Style="{StaticResource SideNav}" Tag="&#xEBE8;" Content="{DynamicResource S_NavCrash}"/>
+        <RadioButton x:Name="NavDevice"   DockPanel.Dock="Top" Style="{StaticResource SideNav}" Tag="&#xE7F8;" Content="{DynamicResource S_NavDevice}"/>
         <RadioButton x:Name="NavSettings" DockPanel.Dock="Top" Style="{StaticResource SideNav}" Tag="&#xE713;" Content="{DynamicResource S_NavSettings}"/>
 
         <Border DockPanel.Dock="Bottom" Margin="16,0,16,18" CornerRadius="18" Background="#0DFFFFFF" BorderBrush="#16FFFFFF" BorderThickness="1" Padding="16,14">
@@ -713,6 +731,13 @@
       <Grid Grid.Row="0" Margin="34,0,10,0">
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock x:Name="TitleText" Text="" FontSize="14" FontWeight="SemiBold" Foreground="{StaticResource Muted}"/>
+          <Border Margin="22,0,0,0" CornerRadius="16" Background="#14FFFFFF" BorderBrush="#26FFFFFF" BorderThickness="1" Width="340" Height="34" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
+            <Grid>
+              <TextBlock Text="&#xE721;" FontFamily="{StaticResource Icons}" FontSize="12" Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+              <TextBox x:Name="SearchBox" Background="Transparent" BorderThickness="0" Foreground="#FFF4F4FA" CaretBrush="#FFC4B5FD" VerticalAlignment="Center" Margin="34,0,12,0" FontSize="12"/>
+              <TextBlock x:Name="SearchHint" Text="{DynamicResource S_Search}" FontSize="12" Foreground="{StaticResource Dim}" VerticalAlignment="Center" Margin="36,0,12,0" IsHitTestVisible="False"/>
+            </Grid>
+          </Border>
           <Border x:Name="BusyChip" Style="{StaticResource Chip}" Margin="14,0,0,0" Background="#1A8B5CF6" Visibility="Collapsed" VerticalAlignment="Center">
             <StackPanel Orientation="Horizontal">
               <Path Width="12" Height="12" Stroke="#FFB9A2FF" StrokeThickness="2" Data="M 6,1 A 5,5 0 1 1 1,6" RenderTransformOrigin="0.5,0.5" VerticalAlignment="Center">
@@ -832,6 +857,29 @@
                 </Grid>
               </Border>
             </Grid>
+
+            <!-- specs strip -->
+            <Border Style="{StaticResource HoverCard}" CornerRadius="26" Margin="0,18,0,0" Padding="22,16">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <TextBlock Text="{DynamicResource S_SpecsTitle}" Style="{StaticResource H2}" VerticalAlignment="Center"/>
+                <ItemsControl x:Name="HomeSpecs" Grid.Column="1" Margin="22,0">
+                  <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                      <StackPanel Orientation="Horizontal" Margin="6,0">
+                        <TextBlock Text="{Binding Icon}" FontFamily="{StaticResource Icons}" FontSize="18" Foreground="{Binding Accent}" VerticalAlignment="Center"/>
+                        <StackPanel Margin="10,0,0,0">
+                          <TextBlock Text="{Binding Title}" FontSize="11" Foreground="{StaticResource Muted}"/>
+                          <TextBlock Text="{Binding Subtitle}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" MaxWidth="170" FlowDirection="LeftToRight" HorizontalAlignment="Left"/>
+                        </StackPanel>
+                      </StackPanel>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="BtnSpecsMore" Grid.Column="2" Style="{StaticResource Ghost}" Content="{DynamicResource S_SpecsMore}" Padding="16,7" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
 
             <!-- quick cards -->
             <UniformGrid Columns="4" Margin="0,18,0,0">
@@ -1122,6 +1170,15 @@
         </ScrollViewer>
 
         <!-- ===================== SETTINGS ===================== -->
+        <ScrollViewer x:Name="PageDevice" Style="{StaticResource Scroll}" Visibility="Collapsed">
+          <ScrollViewer.RenderTransform><TranslateTransform/></ScrollViewer.RenderTransform>
+          <StackPanel Margin="34,2,34,36">
+            <TextBlock Text="{DynamicResource S_DevTitle}" Style="{StaticResource H1}"/>
+            <TextBlock Text="{DynamicResource S_DevDesc}" Style="{StaticResource Sub}" Margin="0,6,0,0"/>
+            <ItemsControl x:Name="DeviceList" ItemTemplate="{StaticResource SpecCard}" ItemsPanel="{StaticResource WrapPanelH}" Margin="-9,18,-9,0"/>
+          </StackPanel>
+        </ScrollViewer>
+
         <ScrollViewer x:Name="PageSettings" Style="{StaticResource Scroll}" Visibility="Collapsed">
           <ScrollViewer.RenderTransform><TranslateTransform/></ScrollViewer.RenderTransform>
           <StackPanel Margin="34,2,34,36">

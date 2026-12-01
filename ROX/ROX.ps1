@@ -324,6 +324,12 @@ $ui.GamesList.ItemsSource   = $script:Games
 $ui.AppsList.ItemsSource    = $script:Apps
 $ui.CrashList.ItemsSource   = $script:Crashes
 $ui.DrawerLog.ItemsSource   = $script:Logs
+$script:Device    = New-ItemList
+$script:HomeSpecs = New-ItemList
+$ui.DeviceList.ItemsSource = $script:Device
+$ui.HomeSpecs.ItemsSource  = $script:HomeSpecs
+$bgPath = Join-Path $script:Here 'rox_bg.jpg'
+if (Test-Path -LiteralPath $bgPath) { try { $ui.AppBackground.Source = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object System.Uri($bgPath))) } catch { } }
 
 New-RoxIcon
 $script:IconPng = Join-Path $script:DataDir 'rox-v4-256.png'
@@ -1023,7 +1029,8 @@ function Set-Language([string]$Code, [switch]$Save) {
         Update-VendorTiles
         Show-Games
         if ($null -ne $script:LastApps) { Show-Apps $script:LastApps }
-        if ($null -ne $script:LastCrashes) { Show-Crashes $script:LastCrashes }
+        if ($null -ne $script:LastCrashes) { Show-Crashes $script:LastCrashes }        if ($null -ne $script:LastHw) { Show-Hardware $script:LastHw }
+
         Update-TrayTexts
         if ($Save) {
             $script:Settings.Language = $Code
@@ -1038,7 +1045,7 @@ function Install-RoxCopy {
     try {
         if (-not (Test-Path -LiteralPath $script:AppDir)) { New-Item -ItemType Directory -Path $script:AppDir -Force | Out-Null }
         if ($script:Here.TrimEnd('\') -ne $script:AppDir.TrimEnd('\')) {
-            foreach ($f in 'ROX.ps1', 'ROX.xaml', 'RoxEngine.ps1', 'RoxStrings.ps1', 'ROX.bat') {
+            foreach ($f in 'ROX.ps1', 'ROX.xaml', 'RoxEngine.ps1', 'RoxStrings.ps1', 'ROX.bat', 'rox_bg.jpg') {
                 $src = Join-Path $script:Here $f
                 if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $script:AppDir $f) -Force }
             }
@@ -1060,6 +1067,44 @@ function Install-RoxCopy {
         $script:Settings.IconVersion = $script:IconVersion
         Save-RoxSettings $script:Settings
     } catch { Write-Log "install copy: $($_.Exception.Message)" }
+}
+
+# ----------------------------------------------------------------- hardware (My PC page + home strip)
+$script:LastHw = $null
+function Update-Hardware {
+    Start-RoxJob 'Hardware' 'Get-HardwareInfo' -Quiet -OnDone { param($r, $e) $h = $r | Select-Object -Last 1; if ($h) { Show-Hardware $h } }
+}
+
+function Show-Hardware($H) {
+    $script:LastHw = $H
+    $card = { param($k, $icon, $acc, $main, $detail, $warn)
+        New-RoxItem @{ Key = $k; Title = (T ('Dev_' + $k)); Icon = [string][char]$icon; Accent = $acc; Tint = ('#22' + $acc.Substring(3))
+                       Subtitle = $main; Detail = $detail; Badge = $warn; HasBadge = [bool]$warn } }
+    $items = New-Object System.Collections.Generic.List[object]
+    $c = $H.Cpu
+    $items.Add((& $card 'cpu' 0xE950 '#FFA78BFA' $c.Name ('{0} {1}  •  {2} {3}  •  {4} {5:N1} GHz' -f $c.Cores, (T 'L_Cores'), $c.Threads, (T 'L_Threads'), (T 'L_Clock'), ($c.MaxMHz / 1000)) ''))
+    foreach ($g in @($H.Gpus)) {
+        $items.Add((& $card 'gpu' 0xE7F4 '#FFC084FC' $g.Name ('{0}: {1} GB  •  {2}: {3} ({4})' -f (T 'L_Vram'), $g.VramGB, (T 'L_Driver'), $g.Driver, $g.DriverDate) ''))
+    }
+    $r = $H.Ram
+    $xmp = ''
+    if ($r.MaxSpeed -gt 0 -and $r.Speed -gt 0 -and $r.Speed -lt $r.MaxSpeed - 100) { $xmp = T 'L_Xmp' }
+    $items.Add((& $card 'ram' 0xE9D9 '#FFF0ABFC' ('{0} GB {1}' -f $r.TotalGB, $r.Type) ('{0} GB {1}  •  {2} {3}  •  {4} {5} MT/s' -f $r.UsedGB, (T 'L_Used'), $r.Modules, (T 'L_Sticks'), (T 'L_Speed'), $r.Speed) $xmp))
+    $b = $H.Board
+    $items.Add((& $card 'board' 0xE964 '#FF8B5CF6' ('{0} {1}' -f $b.Maker, $b.Model) ('{0}: {1}  •  {2}' -f (T 'L_Bios'), $b.Bios, $b.System) ''))
+    $dl = @($H.Disks | ForEach-Object { '{0} ({1}, {2} GB, {3}: {4})' -f $_.Name, $_.Kind, $_.SizeGB, (T 'L_Health'), $_.Health }) -join "`n"
+    $vl = @($H.Volumes | ForEach-Object { '{0} {1} / {2} GB {3}' -f $_.Letter, $_.FreeGB, $_.SizeGB, (T 'L_Free') }) -join '  •  '
+    $items.Add((& $card 'disk' 0xEDA2 '#FFD8B4FE' $vl $dl ''))
+    $dsp = @($H.Gpus | Where-Object { $_.Width } | ForEach-Object { '{0} x {1}  @ {2} Hz' -f $_.Width, $_.Height, $_.Hz }) -join '  •  '
+    $items.Add((& $card 'display' 0xE7F4 '#FFC4B5FD' $dsp '' ''))
+    $w = $H.Windows
+    $act = ''
+    if ($null -ne $w.Activated) { if ($w.Activated) { $act = T 'L_Yes' } else { $act = T 'L_No' } }
+    $items.Add((& $card 'win' 0xE770 '#FFA78BFA' $w.Name ('{0}  •  {1} {2}  •  {3}: {4}' -f $w.Version, (T 'L_Build'), $w.Build, (T 'L_Act'), $act) ''))
+    $script:Device.Clear()
+    foreach ($i in $items) { $script:Device.Add($i) }
+    $script:HomeSpecs.Clear()
+    foreach ($i in $items) { if (@('cpu', 'gpu', 'ram', 'win') -contains $i.Key -and -not ($script:HomeSpecs | Where-Object { $_.Key -eq $i.Key })) { $script:HomeSpecs.Add($i) } }
 }
 
 # ----------------------------------------------------------------- tray icon
@@ -1121,7 +1166,7 @@ function Update-TrayTexts {
 # ----------------------------------------------------------------- navigation
 $script:Pages = [ordered]@{
     NavHome = 'PageHome'; NavOptimize = 'PageOptimize'; NavGames = 'PageGames'
-    NavApps = 'PageApps'; NavCrash = 'PageCrash'; NavSettings = 'PageSettings'
+    NavApps = 'PageApps'; NavCrash = 'PageCrash'; NavDevice = 'PageDevice'; NavSettings = 'PageSettings'
 }
 
 function Show-Page([string]$Page) {
@@ -1136,6 +1181,7 @@ function Show-Page([string]$Page) {
         'PageApps'     { Update-Apps }
         'PageCrash'    { if (-not $script:CrashScanned) { Invoke-CrashScan } }
         'PageSettings' { Update-VendorTiles; $ui.ChkSetHvci.IsChecked = (Get-MemoryIntegrityOn) }
+        'PageDevice'   { Update-Hardware }
         'PageHome'     { Update-Sparks }
     }
 }
@@ -1201,6 +1247,21 @@ $ui.BtnPower.Add_Click({ Invoke-ModuleJob 'power' })
 $ui.BtnQuickClean.Add_Click({ Invoke-FreeRam })
 $ui.BtnSeeAll.Add_Click({ $ui.NavOptimize.IsChecked = $true })
 $ui.BtnOpenGames.Add_Click({ $ui.NavGames.IsChecked = $true })
+$ui.BtnSpecsMore.Add_Click({ $ui.NavDevice.IsChecked = $true })
+$ui.SearchBox.Add_TextChanged({ if ($ui.SearchBox.Text) { $ui.SearchHint.Visibility = 'Collapsed' } else { $ui.SearchHint.Visibility = 'Visible' } })
+$ui.SearchBox.Add_KeyDown({
+    param($s, $e)
+    if ($e.Key -ne 'Return') { return }
+    $q = $ui.SearchBox.Text.Trim()
+    if (-not $q) { return }
+    foreach ($nav in @($script:Pages.Keys)) {
+        if ((T ('S_Nav' + $script:Pages[$nav].Substring(4))) -like "*$q*") { $ui[$nav].IsChecked = $true; return }
+    }
+    foreach ($m in $script:Modules) { if ($m.Title -like "*$q*") { $ui.NavOptimize.IsChecked = $true; return } }
+    foreach ($g in $script:GameData) { if ([string]$g.Name -like "*$q*") { $ui.NavGames.IsChecked = $true; return } }
+    Show-Toast (T 'T_NoMatch') 'warn'
+})
+
 
 $moduleClick = {
     param($s, $e)
@@ -1378,6 +1439,7 @@ Set-ScoreRing 0
 $script:Timer.Start()
 Update-State
 Find-Games -Quiet
+Update-Hardware
 
 # ----------------------------------------------------------------- render test (CI screenshots)
 function Invoke-Pump([int]$Times = 1) {
@@ -1511,6 +1573,9 @@ if ($RenderTest) {
         }
         Save-Shot ('04-apps' + $Suffix)
         $ui.NavCrash.IsChecked = $true;    Save-Shot ('05-crash' + $Suffix)
+        $ui.NavDevice.IsChecked = $true
+        $dl2 = (Get-Date).AddSeconds(60); while (((Get-Date) -lt $dl2) -and ($null -ne $script:Job -or $script:JobQueue.Count -gt 0)) { Invoke-Pump 5 }
+        Save-Shot ('10-device' + $Suffix)
         $ui.NavSettings.IsChecked = $true; Save-Shot ('06-settings' + $Suffix)
         $ui.NavHome.IsChecked = $true
     }
