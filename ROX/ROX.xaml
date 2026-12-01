@@ -798,7 +798,7 @@
                       </RadialGradientBrush>
                     </Border.Background>
                   </Border>
-                  <Image x:Name="HeroPc" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="250" Margin="0,0,10,0" Opacity="0.9" Stretch="Uniform" IsHitTestVisible="False" FlowDirection="LeftToRight">
+                  <Image x:Name="HeroPc" HorizontalAlignment="Right" VerticalAlignment="Bottom" Height="250" Margin="0,0,10,0" Opacity="0.3" Stretch="Uniform" IsHitTestVisible="False" FlowDirection="LeftToRight">
                     <Image.OpacityMask><RadialGradientBrush><GradientStop Color="#FF000000" Offset="0.55"/><GradientStop Color="#00000000" Offset="1"/></RadialGradientBrush></Image.OpacityMask>
                   </Image>
                   <Grid Margin="30,28">
