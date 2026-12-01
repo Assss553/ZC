@@ -329,6 +329,9 @@ $script:HomeSpecs = New-ItemList
 $ui.DeviceList.ItemsSource = $script:Device
 $ui.HomeSpecs.ItemsSource  = $script:HomeSpecs
 $bgPath = Join-Path $script:Here 'rox_bg.jpg'
+$pcPath = Join-Path $script:Here 'rox_pc.png'
+if (Test-Path -LiteralPath $pcPath) { try { $ui.HeroPc.Source = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object System.Uri($pcPath))) } catch { } }
+$ui.BtnBell.Add_Click({ $ui.BellDot.Visibility = 'Collapsed'; if ($script:Logs.Count -gt 0) { $ui.Drawer.Visibility = 'Visible' } else { Show-Toast (T 'T_Done') } })
 if (Test-Path -LiteralPath $bgPath) { try { $ui.AppBackground.Source = [System.Windows.Media.Imaging.BitmapFrame]::Create((New-Object System.Uri($bgPath))) } catch { } }
 
 New-RoxIcon
@@ -515,7 +518,7 @@ function Complete-RoxJob {
     }
     $j.Ps.Dispose()
     if ($err) { Write-Log "job '$($j.Title)' failed: $err"; Add-LogLine ([pscustomobject]@{ Kind = 'warn'; Text = $err }) }
-    if (-not $j.Quiet) { Complete-Drawer (-not $err) }
+    if (-not $j.Quiet) { Complete-Drawer (-not $err); $ui.BellDot.Visibility = 'Visible' }
     if ($script:JobQueue.Count -eq 0) { $ui.BusyChip.Visibility = 'Collapsed' }
     if ($j.OnDone) {
         try { & $j.OnDone $result $err $j.Ctx } catch { Write-Log "OnDone '$($j.Title)': $($_.Exception.Message)" }
@@ -1045,7 +1048,7 @@ function Install-RoxCopy {
     try {
         if (-not (Test-Path -LiteralPath $script:AppDir)) { New-Item -ItemType Directory -Path $script:AppDir -Force | Out-Null }
         if ($script:Here.TrimEnd('\') -ne $script:AppDir.TrimEnd('\')) {
-            foreach ($f in 'ROX.ps1', 'ROX.xaml', 'RoxEngine.ps1', 'RoxStrings.ps1', 'ROX.bat', 'rox_bg.jpg') {
+            foreach ($f in 'ROX.ps1', 'ROX.xaml', 'RoxEngine.ps1', 'RoxStrings.ps1', 'ROX.bat', 'rox_bg.jpg', 'rox_pc.png') {
                 $src = Join-Path $script:Here $f
                 if (Test-Path -LiteralPath $src) { Copy-Item -LiteralPath $src -Destination (Join-Path $script:AppDir $f) -Force }
             }
